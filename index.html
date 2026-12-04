@@ -3,23 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <title>AR Персонаж</title>
-
-  <!-- Если будет чёрный экран — замените на https://aframe.io/releases/1.5.0/aframe.min.js -->
+  <title>AR Персонажи</title>
   <script src="./aframe-v1.8.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-
   <style>
-    html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; }
-    #loading {
-      position: fixed; inset: 0; z-index: 2000;
-      display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
-      background: #fff; font-size: 18px;
-    }
+    html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     #hint {
-      position: fixed; left: 16px; right: 16px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 1000;
-      background: #000b; color: #fff; padding: 10px 14px; border-radius: 10px; text-align: center; font-size: 15px;
-      pointer-events: none;
+      position: fixed; top: 16px; left: 16px; right: 16px; z-index: 1000;
+      background: rgba(0,0,0,0.7); color: #fff; padding: 10px 14px; border-radius: 10px; 
+      text-align: center; font-size: 15px; pointer-events: none; transition: opacity 0.3s;
     }
     #toast {
       display: none; position: fixed; top: 16px; left: 16px; right: 16px; z-index: 1500;
@@ -28,34 +20,60 @@
   </style>
 </head>
 <body>
-  <div id="loading">Загрузка AR...<br>Разрешите доступ к камере</div>
-  <div id="hint">Наведите камеру на метку</div>
+  <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
 
   <script>
   /* =====================================================================
-     НАСТРОЙКИ — всё, что обычно меняют, собрано здесь
+     НАСТРОЙКИ ПЕРСОНАЖЕЙ И МЕТОК
+     targetIndex совпадает с порядком картинок в targets.mind
      ===================================================================== */
-  const CONFIG = {
-    // Номера анимаций — как в Meshy, считая с 1 (№1 — стандартный бег).
-    TAP_ANIMATION: 3,        // какая анимация играет по нажатию на персонажа
-    IDLE_ANIMATION: null,    // что играет в покое: null — стоит неподвижно
-                             // (первый кадр анимации TAP_ANIMATION), 1 — бег по кругу и т. д.
-
-    // Облачко
-    GREETING: 'Привет! Рад тебя видеть!',   // текст приветствия
-    BUBBLE_SECONDS: 4,       // сколько секунд облачко висит после нажатия
-
-    // Персонаж
-    MODEL_HEIGHT: 0.8,       // рост в ширинах метки (1 = ширина картинки-метки)
-    DEFAULT_TURN: 0,         // начальный поворот, градусы. 0 — смотрит на нижний край метки,
-                             // 180 — на верхний, 90 / -90 — вбок
-
-    // Стрелки поворота
-    TURN_STEP: 15,           // на сколько градусов поворачивает одно нажатие
-    HOLD_SPEED: 90,          // скорость вращения при удержании стрелки, градусов в секунду
+  const CHARACTERS = {
+    oleg: {
+      targetIndex: 0,
+      name: 'Дядя Олег',
+      model: './dyadya_oleg_hz.glb', // Активная модель
+      height: 0.8,
+      tapAnim: 3,
+      idleAnim: null,
+      voice: { rate: 1.0, pitch: 1.0 },
+      phrases: [
+        'Привет! Рад тебя видеть!',
+        'Как дела? Надеюсь, у тебя всё отлично.',
+        'Я тут стою, жду, когда ты меня позовёшь.'
+      ]
+    },
+    yaga: {
+      targetIndex: 1,
+      name: 'Баба Яга',
+      model: './dyadya_oleg_hz.glb', // ВРЕМЕННО: используем модель Дяди Олега
+      // model: './baba_yaga.glb',   // Раскомментируйте, когда будет готова
+      height: 0.7,
+      tapAnim: 1,
+      idleAnim: null,
+      voice: { rate: 0.9, pitch: 1.4 },
+      phrases: [
+        'Фу-фу-фу! Русским духом пахнет!',
+        'Чего пришёл, добрый молодец?',
+        'У меня ступа сломалась, починить не поможешь?'
+      ]
+    },
+    leshiy: {
+      targetIndex: 2,
+      name: 'Леший',
+      model: './dyadya_oleg_hz.glb', // ВРЕМЕННО: используем модель Дяди Олега
+      // model: './leshiy.glb',      // Раскомментируйте, когда будет готова
+      height: 0.75,
+      tapAnim: 2,
+      idleAnim: null,
+      voice: { rate: 0.85, pitch: 0.8 },
+      phrases: [
+        'Я хозяин этого леса. Не шуми!',
+        'Тропинки здесь путаются... сам найдёшь выход?',
+        'Звери спят, а ты ходишь и топчешь мох.'
+      ]
+    }
   };
-  /* ===================================================================== */
 
   const T = AFRAME.THREE;
   const rad = d => d * Math.PI / 180;
@@ -74,14 +92,13 @@
     return tex;
   }
 
-  /* ---------- Облачко с текстом (рисуется на canvas, кириллица работает) ---------- */
+  /* ---------- Облачко с текстом ---------- */
   function makeBubble(text) {
     const W = 512, pad = 36, fs = 38, lh = 48, tail = 40, r = 32, border = 5;
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d');
     ctx.font = `600 ${fs}px system-ui, sans-serif`;
 
-    // перенос строк по ширине
     const lines = [];
     let line = '';
     for (const word of text.split(/\s+/)) {
@@ -97,7 +114,6 @@
     const g = c.getContext('2d');
     const x0 = border, y0 = border, x1 = W - border, y1 = boxH;
 
-    // скруглённый прямоугольник + хвостик снизу по центру
     g.beginPath();
     g.moveTo(x0 + r, y0);
     g.lineTo(x1 - r, y0); g.arcTo(x1, y0, x1, y0 + r, r);
@@ -119,37 +135,33 @@
     lines.forEach((l, i) => g.fillText(l, W / 2, pad + fs * 0.85 + i * lh));
 
     const w = 0.55, h = w * c.height / c.width;
-    const geo = new T.PlaneGeometry(w, h).translate(0, h / 2, 0); // точка крепления — кончик хвостика
+    const geo = new T.PlaneGeometry(w, h).translate(0, h / 2, 0);
     const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, side: T.DoubleSide, depthTest: false });
     const mesh = new T.Mesh(geo, mat);
     mesh.renderOrder = 10;
     return mesh;
   }
 
-  /* ---------- Иконка-стрелка поворота: круглая кнопка + дуга со стрелкой ---------- */
+  /* ---------- Иконка-стрелка поворота ---------- */
   function makeTurnIcon(clockwise) {
     const S = 256, cx = S / 2, cy = S / 2;
     const c = document.createElement('canvas');
     c.width = c.height = S;
     const g = c.getContext('2d');
 
-    // подложка
     g.beginPath(); g.arc(cx, cy, 118, 0, Math.PI * 2);
     g.fillStyle = 'rgba(255,255,255,0.88)'; g.fill();
     g.lineWidth = 6; g.strokeStyle = '#1d2433'; g.stroke();
 
-    // для стрелки «против часовой» зеркалим рисунок
     if (!clockwise) { g.translate(S, 0); g.scale(-1, 1); }
 
-    // дуга 270°: в canvas углы растут по часовой стрелке
     const R = 64, a0 = -0.8 * Math.PI, a1 = a0 + 1.5 * Math.PI;
     g.beginPath(); g.arc(cx, cy, R, a0, a1);
     g.lineWidth = 18; g.lineCap = 'round'; g.strokeStyle = '#2b6cff'; g.stroke();
 
-    // наконечник: касательная к окружности в конце дуги — (−sin a, cos a)
     const px = cx + R * Math.cos(a1), py = cy + R * Math.sin(a1);
-    const tx = -Math.sin(a1), ty = Math.cos(a1);   // направление движения
-    const nx = Math.cos(a1), ny = Math.sin(a1);    // от центра наружу
+    const tx = -Math.sin(a1), ty = Math.cos(a1);
+    const nx = Math.cos(a1), ny = Math.sin(a1);
     const L = 30, Wd = 26;
     g.beginPath();
     g.moveTo(px + tx * L, py + ty * L);
@@ -158,12 +170,12 @@
     g.closePath();
     g.fillStyle = '#2b6cff'; g.fill();
 
-    const geo = new T.PlaneGeometry(0.17, 0.17).rotateX(-Math.PI / 2); // лежит на столе
+    const geo = new T.PlaneGeometry(0.17, 0.17).rotateX(-Math.PI / 2);
     const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false });
     return new T.Mesh(geo, mat);
   }
 
-  /* ---------- Мягкая тень под ногами ---------- */
+  /* ---------- Мягкая тень ---------- */
   function makeShadow() {
     const S = 128, c = document.createElement('canvas');
     c.width = c.height = S;
@@ -177,61 +189,62 @@
   }
 
   /* =====================================================================
-     Компонент персонажа: модель, анимации, облачко, стрелки, нажатия
+     Компонент персонажа (универсальный)
      ===================================================================== */
   AFRAME.registerComponent('ar-hero', {
+    schema: {
+      config: { type: 'string' }
+    },
+    
     init() {
-      this.stage = this.el.object3D;                       // «пол» на метке, ось Y — вверх
-      this.turntable = document.getElementById('turntable').object3D;
-      this.heroEl = document.getElementById('hero');
-      this.anchor = this.el.parentNode.object3D;           // якорь MindAR
+      this.cfg = CHARACTERS[this.data.config];
+      if (!this.cfg) { console.error('Персонаж не найден:', this.data.config); return; }
 
-      // поворот персонажа: target — куда крутим, current — где сейчас (плавно догоняет)
-      this.turn = { target: rad(CONFIG.DEFAULT_TURN), current: rad(CONFIG.DEFAULT_TURN), hold: 0 };
-      this.turntable.rotation.y = this.turn.current;
+      this.stage = this.el.object3D;
+      this.turntable = this.el.querySelector('#turntable').object3D;
+      this.heroEl = this.el.querySelector('#hero');
+      this.anchor = this.el.parentNode.object3D;
 
-      // тень
+      this.turn = { target: 0, current: 0, hold: 0 };
+      this.turntable.rotation.y = 0;
+
       this.stage.add(makeShadow());
 
-      // стрелки у ног, перед персонажем: слева — против часовой, справа — по часовой
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
       this.arrowCCW.position.set(-0.3, 0.003, 0.28);
       this.arrowCW.position.set(0.3, 0.003, 0.28);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
-      // облачко
-      this.bubble = makeBubble(CONFIG.GREETING);
-      this.bubble.position.set(0, CONFIG.MODEL_HEIGHT + 0.06, 0);
+      this.bubble = makeBubble(this.cfg.phrases[0]);
+      this.bubble.position.set(0, this.cfg.height + 0.06, 0);
       this.bubble.visible = false;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
       this.stage.add(this.bubble);
 
-      // невидимая «зона нажатия» вокруг персонажа — попадать пальцем проще, чем в саму модель
       this.hitbox = new T.Mesh(
-        new T.CylinderGeometry(0.2, 0.2, CONFIG.MODEL_HEIGHT, 16).translate(0, CONFIG.MODEL_HEIGHT / 2, 0),
+        new T.CylinderGeometry(0.2, 0.2, this.cfg.height, 16).translate(0, this.cfg.height / 2, 0),
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
-      this.heroEl.addEventListener('model-error', () => toast('Не удалось загрузить модель персонажа'));
+      this.heroEl.addEventListener('model-error', () => toast(`Ошибка загрузки: ${this.cfg.name}`));
 
       this.raycaster = new T.Raycaster();
       this.ndc = new T.Vector2();
       this.camPos = new T.Vector3();
       this.onDown = this.onDown.bind(this);
       this.onUp = this.onUp.bind(this);
-      window.addEventListener('pointerdown', this.onDown);
-      window.addEventListener('pointerup', this.onUp);
-      window.addEventListener('pointercancel', this.onUp);
+      
+      const sceneEl = this.el.sceneEl;
+      sceneEl.canvas.addEventListener('pointerdown', this.onDown);
+      sceneEl.canvas.addEventListener('pointerup', this.onUp);
+      sceneEl.canvas.addEventListener('pointercancel', this.onUp);
     },
 
-    /* --- модель загрузилась: подгоняем размер, ставим на пол, готовим анимации --- */
     onModel() {
       const model = this.heroEl.getObject3D('mesh');
-
-      // габариты модели в её собственных координатах
       const parent = model.parent;
       parent.remove(model);
       model.position.set(0, 0, 0); model.scale.setScalar(1); model.updateMatrixWorld(true);
@@ -239,33 +252,28 @@
       parent.add(model);
 
       const size = box.getSize(new T.Vector3());
-      const s = CONFIG.MODEL_HEIGHT / (size.y || 1);
+      const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
-      // ступни — на пол (y = 0), центр — над центром метки
       model.position.set(-(box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
 
-      // зона нажатия по ширине модели
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
+      this.bubble.position.y = this.cfg.height + 0.06;
 
-      // анимации
       const clips = model.animations || [];
-      console.log('Анимации в модели:', clips.map((c, i) => `№${i + 1} «${c.name}» ${c.duration.toFixed(1)} с`));
       this.mixer = new T.AnimationMixer(model);
       this.idleAction = null;
       this.tapAction = null;
 
-      const pick = (num, what) => {
+      const pick = (num) => {
         if (num == null) return null;
         const clip = clips[num - 1];
-        if (!clip) {
-          toast(`В модели ${clips.length} анимаций, а ${what} = ${num}. Поменяйте номер в CONFIG.`);
-          return null;
-        }
+        if (!clip) { toast(`${this.cfg.name}: нет анимации №${num}`); return null; }
         return this.mixer.clipAction(clip);
       };
-      this.tapAction = pick(CONFIG.TAP_ANIMATION, 'TAP_ANIMATION');
-      this.idleAction = pick(CONFIG.IDLE_ANIMATION, 'IDLE_ANIMATION');
+      
+      this.tapAction = pick(this.cfg.tapAnim);
+      this.idleAction = pick(this.cfg.idleAnim);
 
       if (this.tapAction) {
         this.tapAction.setLoop(T.LoopOnce, 1);
@@ -278,7 +286,6 @@
       });
     },
 
-    // поза покоя: либо анимация покоя по кругу, либо первый кадр анимации нажатия
     toRest(fade) {
       if (this.idleAction) {
         this.idleAction.reset().setEffectiveWeight(1).play();
@@ -288,11 +295,10 @@
         } else if (this.tapAction) this.tapAction.stop();
       } else if (this.tapAction) {
         this.tapAction.reset().play();
-        this.tapAction.paused = true;   // замираем на первом кадре
+        this.tapAction.paused = true;
       }
     },
 
-    // нажали на персонажа: анимация с начала + облачко
     playTap() {
       if (this.tapAction) {
         if (this.idleAction) {
@@ -302,34 +308,45 @@
           this.tapAction.reset().play();
         }
       }
+      
+      const phrase = this.cfg.phrases[Math.floor(Math.random() * this.cfg.phrases.length)];
       const now = performance.now();
       if (!this.bubble.visible) this.bubbleState.shownAt = now;
-      this.bubbleState.hideAt = now + CONFIG.BUBBLE_SECONDS * 1000;
+      this.bubbleState.hideAt = now + 4000;
       this.bubble.visible = true;
+      
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(phrase);
+        u.lang = 'ru-RU';
+        u.rate = this.cfg.voice.rate;
+        u.pitch = this.cfg.voice.pitch;
+        window.speechSynthesis.speak(u);
+      }
     },
 
-    stepTurn(dir) { this.turn.target += dir * rad(CONFIG.TURN_STEP); },
+    stepTurn(dir) { this.turn.target += dir * rad(15); },
 
-    /* --- нажатия: луч из камеры через точку касания --- */
     onDown(e) {
       if (!this.anchor.visible) return;
       const scene = this.el.sceneEl, cam = scene.camera, canvas = scene.canvas;
       if (!cam || !canvas) return;
+      
       const rect = canvas.getBoundingClientRect();
       this.ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); // MindAR задаёт проекцию сам
       this.raycaster.setFromCamera(this.ndc, cam);
 
       const hit = this.raycaster.intersectObjects([this.arrowCCW, this.arrowCW, this.hitbox], false)[0];
       if (!hit) return;
+      
       if (hit.object === this.hitbox) { this.playTap(); return; }
 
-      const dir = hit.object === this.arrowCW ? -1 : 1;   // по часовой (вид сверху) = отрицательный угол
+      const dir = hit.object === this.arrowCW ? -1 : 1;
       this.pressed = hit.object;
       this.pressed.scale.setScalar(0.88);
       this.stepTurn(dir);
       clearTimeout(this.holdTimer);
-      this.holdTimer = setTimeout(() => { this.turn.hold = dir; }, 350); // удержание → плавное вращение
+      this.holdTimer = setTimeout(() => { this.turn.hold = dir; }, 350);
     },
 
     onUp() {
@@ -342,18 +359,17 @@
       const sec = Math.min(dt || 16, 100) / 1000;
       if (this.mixer) this.mixer.update(sec);
 
-      // поворот
-      if (this.turn.hold) this.turn.target += this.turn.hold * rad(CONFIG.HOLD_SPEED) * sec;
+      if (this.turn.hold) this.turn.target += this.turn.hold * rad(90) * sec;
       this.turn.current += (this.turn.target - this.turn.current) * Math.min(1, sec * 12);
       this.turntable.rotation.y = this.turn.current;
+      
       if (!this.anchor.visible) this.onUp();
 
-      // облачко: всегда лицом к камере + появление/исчезание
       const b = this.bubble, st = this.bubbleState;
       if (b.visible) {
         const now = performance.now();
         let k = Math.min(1, (now - st.shownAt) / 250);
-        k = 1 - Math.pow(1 - k, 3);                                   // плавное «выпрыгивание»
+        k = 1 - Math.pow(1 - k, 3);
         if (now > st.hideAt) k = Math.max(0, 1 - (now - st.hideAt) / 200);
         if (now > st.hideAt + 200) b.visible = false;
         b.scale.setScalar(Math.max(0.001, k));
@@ -363,37 +379,53 @@
     },
 
     remove() {
-      window.removeEventListener('pointerdown', this.onDown);
-      window.removeEventListener('pointerup', this.onUp);
-      window.removeEventListener('pointercancel', this.onUp);
+      const sceneEl = this.el.sceneEl;
+      if (sceneEl && sceneEl.canvas) {
+        sceneEl.canvas.removeEventListener('pointerdown', this.onDown);
+        sceneEl.canvas.removeEventListener('pointerup', this.onUp);
+        sceneEl.canvas.removeEventListener('pointercancel', this.onUp);
+      }
     }
   });
   </script>
 
-  <!-- filterMinCF / filterBeta — сглаживание дрожания: метка лежит на столе неподвижно -->
   <a-scene
     mindar-image="imageTargetSrc: ./targets.mind; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
+    <!-- Ассеты: пока только одна модель для всех -->
     <a-assets timeout="20000">
-      <!-- файл модели персонажа -->
-      <a-asset-item id="heroModel" src="./dyadya_oleg_hz.glb"></a-asset-item>
+      <a-asset-item id="sharedModel" src="./dyadya_oleg_hz.glb"></a-asset-item>
     </a-assets>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
     <a-entity light="type: ambient; intensity: 0.9"></a-entity>
     <a-entity light="type: directional; intensity: 1.2" position="0.5 1 1.5"></a-entity>
 
+    <!-- Метка 1: Дядя Олег -->
     <a-entity id="target0" mindar-image-target="targetIndex: 0">
-      <!--
-        Метка лежит на столе. MindAR кладёт контент в плоскость картинки,
-        поэтому «пол» поворачиваем на 90°: теперь Y — вверх от стола,
-        а лицо персонажа (+Z модели) смотрит на нижний край метки.
-      -->
-      <a-entity id="stage" rotation="90 0 0" ar-hero>
+      <a-entity id="stage-oleg" rotation="90 0 0" ar-hero="config: oleg">
         <a-entity id="turntable">
-          <a-entity id="hero" gltf-model="#heroModel"></a-entity>
+          <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Метка 2: Баба Яга (пока с моделью Дяди Олега) -->
+    <a-entity id="target1" mindar-image-target="targetIndex: 1">
+      <a-entity id="stage-yaga" rotation="90 0 0" ar-hero="config: yaga">
+        <a-entity id="turntable">
+          <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Метка 3: Леший (пока с моделью Дяди Олега) -->
+    <a-entity id="target2" mindar-image-target="targetIndex: 2">
+      <a-entity id="stage-leshiy" rotation="90 0 0" ar-hero="config: leshiy">
+        <a-entity id="turntable">
+          <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
         </a-entity>
       </a-entity>
     </a-entity>
@@ -401,78 +433,20 @@
 
   <script>
     const hint = document.getElementById('hint');
-    const target = document.getElementById('target0');
-    target.addEventListener('targetFound', () => hint.textContent = 'Нажми на персонажа или на стрелки');
-    target.addEventListener('targetLost', () => hint.textContent = 'Наведите камеру на метку');
-  </script>
+    const targets = ['target0', 'target1', 'target2'];
+    let activeCount = 0;
 
-  <script>
-  /* ===== Диагностика запуска: показывает по шагам, что загрузилось ===== */
-  (function () {
-    const scene = document.querySelector('a-scene');
-    const loading = document.getElementById('loading');
-    const lines = [];
-    let ready = false;
-
-    const show = (msg, ok) => {
-      if (ready) return;
-      lines.push((ok === true ? '✔ ' : ok === false ? '✘ ' : '… ') + msg);
-      loading.innerHTML = '<div style="text-align:left;font-size:15px;line-height:1.6;max-width:420px">' +
-        '<b>Запуск AR</b><br>' + lines.join('<br>') + '</div>';
-    };
-
-    // Любые ошибки скриптов — на экран (на телефоне консоль не видна)
-    window.addEventListener('error', e => show('Ошибка: ' + e.message, false));
-    window.addEventListener('unhandledrejection', e => {
-      const r = e.reason;
-      show('Ошибка: ' + (r && (r.message || r.toString()) || 'неизвестная'), false);
+    targets.forEach(id => {
+      const t = document.getElementById(id);
+      t.addEventListener('targetFound', () => {
+        activeCount++;
+        hint.textContent = 'Нажми на персонажа или используй стрелки';
+      });
+      t.addEventListener('targetLost', () => {
+        activeCount--;
+        if (activeCount <= 0) hint.textContent = 'Наведите камеру на любую из картинок';
+      });
     });
-
-    show('Защищённое соединение (https): ' + (window.isSecureContext ? 'да' : 'НЕТ — камера не запустится'), window.isSecureContext);
-    show('A-Frame ' + (window.AFRAME ? AFRAME.version : 'не загрузился'), !!window.AFRAME);
-    const mindarOk = !!(window.AFRAME && AFRAME.components['mindar-image-target']);
-    show('MindAR ' + (mindarOk ? 'загрузился' : 'не загрузился (нет интернета или ошибка подключения)'), mindarOk);
-
-    // Проверяем, что файлы реально доступны по указанным путям
-    const check = async (url, name) => {
-      try {
-        // HEAD — проверяем наличие файла, не скачивая его целиком (модель может весить мегабайты)
-        let r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
-        if (r.status === 405) r = await fetch(url, { cache: 'no-store' });
-        show(name + ' (' + url + '): ' + (r.ok ? 'найден' : 'ошибка ' + r.status + ' — проверьте имя файла'), r.ok);
-      } catch (err) {
-        show(name + ' (' + url + '): не загружается — ' + err.message, false);
-      }
-    };
-    const raw = scene.getAttribute('mindar-image');
-    const targetSrc = typeof raw === 'string'
-      ? ((/imageTargetSrc:\s*([^;]+)/.exec(raw) || [])[1] || '').trim()
-      : raw && raw.imageTargetSrc;
-    if (targetSrc) check(targetSrc, 'Файл меток');
-    document.querySelectorAll('a-asset-item').forEach(a => check(a.getAttribute('src'), 'Модель'));
-
-    // Камера
-    show('Ожидаю камеру…');
-    const camTimer = setInterval(() => {
-      const v = document.querySelector('video');
-      if (v && v.readyState >= 2) {
-        clearInterval(camTimer);
-        show('Камера работает (' + v.videoWidth + '×' + v.videoHeight + ')', true);
-        show('Запускаю распознавание…');
-      }
-    }, 300);
-
-    scene.addEventListener('arReady', () => {
-      ready = true;
-      clearInterval(camTimer);
-      loading.style.display = 'none';
-    });
-    scene.addEventListener('arError', () => show('Камера недоступна: нет разрешения или её занимает другое приложение', false));
-
-    setTimeout(() => {
-      if (!ready) show('AR не запустился за 20 секунд. Сделайте скриншот этого экрана.', false);
-    }, 20000);
-  })();
   </script>
 </body>
 </html>
