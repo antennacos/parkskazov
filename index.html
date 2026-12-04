@@ -23,6 +23,33 @@
   <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
 
+  <!-- ПРИНУДИТЕЛЬНЫЙ ЗАПУСК КАМЕРЫ ДЛЯ A-FRAME 1.8.0 -->
+  <script>
+  (async function initCamera() {
+    try {
+      // Запрашиваем поток камеры у браузера сразу при загрузке
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } 
+      });
+      
+      // Ждем появления видеоэлемента от MindAR/A-Frame и передаем туда поток
+      const checkVideo = setInterval(() => {
+        const video = document.querySelector('video');
+        if (video && !video.srcObject) {
+          video.srcObject = stream;
+          video.play().catch(e => console.warn('Ошибка автовоспроизведения:', e));
+          clearInterval(checkVideo);
+        }
+      }, 200);
+    } catch (err) {
+      console.error('Доступ к камере запрещен или недоступен:', err);
+      const hint = document.getElementById('hint');
+      hint.textContent = '⚠ Разрешите доступ к камере в настройках браузера';
+      hint.style.background = '#b3261e';
+    }
+  })();
+  </script>
+
   <script>
   /* =====================================================================
      НАСТРОЙКИ ПЕРСОНАЖЕЙ И МЕТОК
