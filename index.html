@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи</title>
-  <script src="./aframe-v1.8.0.min.js"></script>
+  
+  <!-- ВАЖНО: A-Frame 1.5.0 — единственная версия, которая работает с MindAR 1.2.5 -->
+  <!-- Локальный aframe-v1.8.0.min.js НЕ ПОДХОДИТ — он даёт чёрный экран -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     #hint {
@@ -23,43 +27,12 @@
   <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
 
-  <!-- ПРИНУДИТЕЛЬНЫЙ ЗАПУСК КАМЕРЫ ДЛЯ A-FRAME 1.8.0 -->
   <script>
-  (async function initCamera() {
-    try {
-      // Запрашиваем поток камеры у браузера сразу при загрузке
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } } 
-      });
-      
-      // Ждем появления видеоэлемента от MindAR/A-Frame и передаем туда поток
-      const checkVideo = setInterval(() => {
-        const video = document.querySelector('video');
-        if (video && !video.srcObject) {
-          video.srcObject = stream;
-          video.play().catch(e => console.warn('Ошибка автовоспроизведения:', e));
-          clearInterval(checkVideo);
-        }
-      }, 200);
-    } catch (err) {
-      console.error('Доступ к камере запрещен или недоступен:', err);
-      const hint = document.getElementById('hint');
-      hint.textContent = '⚠ Разрешите доступ к камере в настройках браузера';
-      hint.style.background = '#b3261e';
-    }
-  })();
-  </script>
-
-  <script>
-  /* =====================================================================
-     НАСТРОЙКИ ПЕРСОНАЖЕЙ И МЕТОК
-     targetIndex совпадает с порядком картинок в targets.mind
-     ===================================================================== */
   const CHARACTERS = {
     oleg: {
       targetIndex: 0,
       name: 'Дядя Олег',
-      model: './dyadya_oleg_hz.glb', // Активная модель
+      model: './dyadya_oleg_hz.glb',
       height: 0.8,
       tapAnim: 3,
       idleAnim: null,
@@ -73,8 +46,7 @@
     yaga: {
       targetIndex: 1,
       name: 'Баба Яга',
-      model: './dyadya_oleg_hz.glb', // ВРЕМЕННО: используем модель Дяди Олега
-      // model: './baba_yaga.glb',   // Раскомментируйте, когда будет готова
+      model: './dyadya_oleg_hz.glb',
       height: 0.7,
       tapAnim: 1,
       idleAnim: null,
@@ -88,8 +60,7 @@
     leshiy: {
       targetIndex: 2,
       name: 'Леший',
-      model: './dyadya_oleg_hz.glb', // ВРЕМЕННО: используем модель Дяди Олега
-      // model: './leshiy.glb',      // Раскомментируйте, когда будет готова
+      model: './dyadya_oleg_hz.glb',
       height: 0.75,
       tapAnim: 2,
       idleAnim: null,
@@ -119,7 +90,6 @@
     return tex;
   }
 
-  /* ---------- Облачко с текстом ---------- */
   function makeBubble(text) {
     const W = 512, pad = 36, fs = 38, lh = 48, tail = 40, r = 32, border = 5;
     const c = document.createElement('canvas');
@@ -169,7 +139,6 @@
     return mesh;
   }
 
-  /* ---------- Иконка-стрелка поворота ---------- */
   function makeTurnIcon(clockwise) {
     const S = 256, cx = S / 2, cy = S / 2;
     const c = document.createElement('canvas');
@@ -202,7 +171,6 @@
     return new T.Mesh(geo, mat);
   }
 
-  /* ---------- Мягкая тень ---------- */
   function makeShadow() {
     const S = 128, c = document.createElement('canvas');
     c.width = c.height = S;
@@ -215,13 +183,8 @@
     return new T.Mesh(geo, new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false }));
   }
 
-  /* =====================================================================
-     Компонент персонажа (универсальный)
-     ===================================================================== */
   AFRAME.registerComponent('ar-hero', {
-    schema: {
-      config: { type: 'string' }
-    },
+    schema: { config: { type: 'string' } },
     
     init() {
       this.cfg = CHARACTERS[this.data.config];
@@ -421,7 +384,6 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
-    <!-- Ассеты: пока только одна модель для всех -->
     <a-assets timeout="20000">
       <a-asset-item id="sharedModel" src="./dyadya_oleg_hz.glb"></a-asset-item>
     </a-assets>
@@ -430,7 +392,6 @@
     <a-entity light="type: ambient; intensity: 0.9"></a-entity>
     <a-entity light="type: directional; intensity: 1.2" position="0.5 1 1.5"></a-entity>
 
-    <!-- Метка 1: Дядя Олег -->
     <a-entity id="target0" mindar-image-target="targetIndex: 0">
       <a-entity id="stage-oleg" rotation="90 0 0" ar-hero="config: oleg">
         <a-entity id="turntable">
@@ -439,7 +400,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- Метка 2: Баба Яга (пока с моделью Дяди Олега) -->
     <a-entity id="target1" mindar-image-target="targetIndex: 1">
       <a-entity id="stage-yaga" rotation="90 0 0" ar-hero="config: yaga">
         <a-entity id="turntable">
@@ -448,7 +408,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- Метка 3: Леший (пока с моделью Дяди Олега) -->
     <a-entity id="target2" mindar-image-target="targetIndex: 2">
       <a-entity id="stage-leshiy" rotation="90 0 0" ar-hero="config: leshiy">
         <a-entity id="turntable">
