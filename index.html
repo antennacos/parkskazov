@@ -267,7 +267,7 @@
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = makeBubble(this.cfg.phrases[0]);
-      this.bubble.position.set(0, 0, -(this.cfg.height + 0.06));
+      this.bubble.position.set(0, 0.1, -(this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
       this.stage.add(this.bubble);
@@ -277,7 +277,7 @@
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, 0, -this.cfg.height / 2);
+      this.hitbox.position.set(0, 0.1, -this.cfg.height * 0.3);
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
@@ -307,8 +307,10 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      model.rotation.set(-Math.PI / 2, 0, Math.PI);
-      model.position.set(0, 0, -this.cfg.height / 2);
+      // ИЗМЕНЕНО: разворот лицом к камере (Math.PI по Y вместо Math.PI по Z)
+      model.rotation.set(-Math.PI / 2, Math.PI, 0);
+      // ИЗМЕНЕНО: опущена ниже, ближе к кнопкам
+      model.position.set(0, 0.1, -this.cfg.height * 0.3);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
