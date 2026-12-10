@@ -9,7 +9,7 @@
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     
-    /* ВАЖНО: делаем video элемент видимым и на весь экран */
+    /* Делаем video видимым — решает проблему чёрного экрана */
     video {
       position: fixed !important;
       top: 0 !important;
@@ -21,7 +21,7 @@
       display: block !important;
     }
     
-    /* Делаем canvas A-Frame прозрачным, чтобы было видно video под ним */
+    /* Canvas A-Frame прозрачный, поверх video */
     canvas {
       position: fixed !important;
       top: 0 !important;
@@ -62,10 +62,8 @@
       });
       console.log('Камера получена:', stream.getTracks());
       
-      // Сохраняем поток глобально
       window.arCameraStream = stream;
       
-      // Ждём появления video элемента от A-Frame/MindAR
       const checkInterval = setInterval(() => {
         const videos = document.querySelectorAll('video');
         videos.forEach(video => {
@@ -77,11 +75,7 @@
         });
       }, 100);
       
-      // Останавливаем проверку через 15 секунд
-      setTimeout(() => {
-        clearInterval(checkInterval);
-        console.log('Проверка video элементов завершена');
-      }, 15000);
+      setTimeout(() => clearInterval(checkInterval), 15000);
       
     } catch (err) {
       console.error('Ошибка доступа к камере:', err);
@@ -260,8 +254,9 @@
       this.heroEl = this.el.querySelector('#hero');
       this.anchor = this.el.parentNode.object3D;
 
-      this.turn = { target: 0, current: 0, hold: 0 };
-      this.turntable.rotation.y = 0;
+      // ИЗМЕНЕНО: поворот на 180° (Math.PI), чтобы персонаж смотрел в камеру, а не в метку
+      this.turn = { target: Math.PI, current: Math.PI, hold: 0 };
+      this.turntable.rotation.y = Math.PI;
 
       this.stage.add(makeShadow());
 
