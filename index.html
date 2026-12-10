@@ -4,11 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи</title>
+  <!-- Используем ваш локальный файл -->
   <script src="./aframe-v1.8.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     
+    /* КРИТИЧНО ДЛЯ A-FRAME 1.8.0 + MINDAR */
+    /* Делаем видео видимым под canvas */
     video {
       position: fixed !important;
       top: 0 !important;
@@ -20,6 +24,7 @@
       display: block !important;
     }
     
+    /* Canvas должен быть прозрачным, чтобы видеть видео снизу */
     canvas {
       position: fixed !important;
       top: 0 !important;
@@ -45,27 +50,21 @@
   <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
 
+  <!-- ПРИНУДИТЕЛЬНЫЙ ЗАПРОС КАМЕРЫ -->
   <script>
   (async function() {
     try {
       console.log('Запрашиваю доступ к камере...');
       const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { 
-          facingMode: 'environment',
-          width: { ideal: 1920 },
-          height: { ideal: 1080 }
-        },
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false
       });
-      console.log('Камера получена:', stream.getTracks());
       
-      window.arCameraStream = stream;
-      
+      // Передаем поток в video элемент MindAR
       const checkInterval = setInterval(() => {
         const videos = document.querySelectorAll('video');
         videos.forEach(video => {
-          if (!video.srcObject && video.readyState === 0) {
-            console.log('Передаю поток в video элемент');
+          if (!video.srcObject) {
             video.srcObject = stream;
             video.play().catch(e => console.error('Ошибка play:', e));
           }
@@ -75,9 +74,9 @@
       setTimeout(() => clearInterval(checkInterval), 15000);
       
     } catch (err) {
-      console.error('Ошибка доступа к камере:', err);
+      console.error('Ошибка камеры:', err);
       const hint = document.getElementById('hint');
-      hint.textContent = '⚠ Разрешите доступ к камере в настройках браузера';
+      hint.textContent = '⚠ Разрешите доступ к камере';
       hint.style.background = '#b3261e';
     }
   })();
@@ -225,7 +224,7 @@
     const geo = new T.PlaneGeometry(0.17, 0.17);
     const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false, side: T.DoubleSide });
     const mesh = new T.Mesh(geo, mat);
-    mesh.rotation.x = Math.PI;
+    mesh.rotation.x = Math.PI; // Лежит на "полу"
     return mesh;
   }
 
@@ -239,7 +238,7 @@
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     const geo = new T.PlaneGeometry(0.4, 0.4);
     const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false }));
-    mesh.rotation.x = Math.PI;
+    mesh.rotation.x = Math.PI; // Лежит на "полу"
     return mesh;
   }
 
@@ -307,8 +306,12 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИЗМЕНЕНО: разворот лицом к камере (убран поворот на Math.PI по Y)
-      model.rotation.set(-Math.PI / 2, 0, 0);
+      // ИСПРАВЛЕНИЕ ОРИЕНТАЦИИ:
+      // 1. rotation.x = -Math.PI/2 : Ставит модель вертикально (если она была лежащей)
+      // 2. rotation.y = Math.PI   : Разворачивает лицом к камере (спиной к метке)
+      model.rotation.set(-Math.PI / 2, Math.PI, 0);
+      
+      // Позиция: немного ниже, ближе к кнопкам
       model.position.set(0, 0.1, -this.cfg.height * 0.3);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
