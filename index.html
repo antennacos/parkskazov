@@ -251,33 +251,30 @@
       this.heroEl = this.el.querySelector('#hero');
       this.anchor = this.el.parentNode.object3D;
 
-      // ИЗМЕНЕНО: поворот на -90° по X (чтобы встал вертикально) и 180° по Y (лицом к камере)
-      this.turn = { target: Math.PI, current: Math.PI, hold: 0 };
-      this.turntable.rotation.set(-Math.PI/2, Math.PI, 0);
+      this.turn = { target: 0, current: 0, hold: 0 };
+      this.turntable.rotation.z = 0;
 
       this.stage.add(makeShadow());
 
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, 0.003, 0.28);
-      this.arrowCW.position.set(0.3, 0.003, 0.28);
+      this.arrowCCW.position.set(-0.3, 0.28, 0);
+      this.arrowCW.position.set(0.3, 0.28, 0);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = makeBubble(this.cfg.phrases[0]);
-      // ИЗМЕНЕНО: bubble добавляем в turntable и позиционируем по Z
-      this.bubble.position.set(0, 0, this.cfg.height + 0.06);
+      this.bubble.position.set(0, 0, -(this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
-      this.turntable.add(this.bubble);
+      this.stage.add(this.bubble);
 
       this.hitbox = new T.Mesh(
         new T.CylinderGeometry(0.2, 0.2, this.cfg.height, 16),
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
-      // ИЗМЕНЕНО: hitbox добавляем в turntable, поворачиваем и центрируем
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, 0, 0);
-      this.turntable.add(this.hitbox);
+      this.hitbox.position.set(0, 0, -this.cfg.height / 2);
+      this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
       this.heroEl.addEventListener('model-error', () => toast(`Ошибка загрузки: ${this.cfg.name}`));
@@ -305,8 +302,11 @@
       const size = box.getSize(new T.Vector3());
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
-      // ИЗМЕНЕНО: позиционируем модель так, чтобы ноги были на "полу" turntable
-      model.position.set(-(box.min.x + size.x / 2) * s, -(box.min.z + size.z / 2) * s, -box.min.y * s);
+      model.position.set(-(box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
+
+      model.rotation.x = -Math.PI / 2;
+      model.rotation.y = Math.PI;
+      model.position.z -= this.cfg.height / 2;
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
@@ -412,8 +412,7 @@
 
       if (this.turn.hold) this.turn.target += this.turn.hold * rad(90) * sec;
       this.turn.current += (this.turn.target - this.turn.current) * Math.min(1, sec * 12);
-      // ИЗМЕНЕНО: сохраняем поворот по X при вращении
-      this.turntable.rotation.set(-Math.PI/2, this.turn.current, 0);
+      this.turntable.rotation.z = -this.turn.current;
       
       if (!this.anchor.visible) this.onUp();
 
