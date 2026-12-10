@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи</title>
-  
-  <!-- ВАЖНО: A-Frame 1.5.0 — единственная версия, которая работает с MindAR 1.2.5 -->
-  <!-- Локальный aframe-v1.8.0.min.js НЕ ПОДХОДИТ — он даёт чёрный экран -->
-  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="./aframe-v1.8.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     #hint {
@@ -26,6 +22,41 @@
 <body>
   <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
+
+  <!-- ЯВНЫЙ ЗАПРОС КАМЕРЫ ДО ЗАГРУЗКИ СЦЕНЫ -->
+  <script>
+  (async function() {
+    try {
+      console.log('Запрашиваю доступ к камере...');
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        video: { facingMode: 'environment' } 
+      });
+      console.log('Камера получена:', stream);
+      
+      // Сохраняем поток глобально для использования в сцене
+      window.arCameraStream = stream;
+      
+      // Ждём появления видеоэлемента от A-Frame
+      const waitForVideo = setInterval(() => {
+        const video = document.querySelector('video');
+        if (video && !video.srcObject) {
+          console.log('Передаю поток в видеоэлемент');
+          video.srcObject = stream;
+          video.play().catch(e => console.error('Ошибка play:', e));
+          clearInterval(waitForVideo);
+        }
+      }, 100);
+      
+      // Останавливаем проверку через 10 секунд
+      setTimeout(() => clearInterval(waitForVideo), 10000);
+    } catch (err) {
+      console.error('Ошибка доступа к камере:', err);
+      const hint = document.getElementById('hint');
+      hint.textContent = '⚠ Разрешите доступ к камере';
+      hint.style.background = '#b3261e';
+    }
+  })();
+  </script>
 
   <script>
   const CHARACTERS = {
