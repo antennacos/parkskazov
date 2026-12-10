@@ -222,9 +222,11 @@
     g.closePath();
     g.fillStyle = '#2b6cff'; g.fill();
 
-    const geo = new T.PlaneGeometry(0.17, 0.17).rotateX(-Math.PI / 2);
-    const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false });
-    return new T.Mesh(geo, mat);
+    const geo = new T.PlaneGeometry(0.17, 0.17);
+    const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false, side: T.DoubleSide });
+    const mesh = new T.Mesh(geo, mat);
+    mesh.rotation.x = Math.PI;
+    return mesh;
   }
 
   function makeShadow() {
@@ -235,8 +237,10 @@
     grd.addColorStop(0, 'rgba(0,0,0,0.45)');
     grd.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
-    const geo = new T.PlaneGeometry(0.4, 0.4).rotateX(-Math.PI / 2);
-    return new T.Mesh(geo, new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false }));
+    const geo = new T.PlaneGeometry(0.4, 0.4);
+    const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false }));
+    mesh.rotation.x = Math.PI;
+    return mesh;
   }
 
   AFRAME.registerComponent('ar-hero', {
@@ -258,8 +262,8 @@
 
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, 0.28, 0);
-      this.arrowCW.position.set(0.3, 0.28, 0);
+      this.arrowCCW.position.set(-0.3, 0.28, 0.003);
+      this.arrowCW.position.set(0.3, 0.28, 0.003);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = makeBubble(this.cfg.phrases[0]);
@@ -295,18 +299,16 @@
       const model = this.heroEl.getObject3D('mesh');
       const parent = model.parent;
       parent.remove(model);
-      model.position.set(0, 0, 0); model.scale.setScalar(1); model.updateMatrixWorld(true);
+      model.position.set(0, 0, 0); model.scale.setScalar(1); model.rotation.set(0, 0, 0); model.updateMatrixWorld(true);
       const box = new T.Box3().setFromObject(model);
       parent.add(model);
 
       const size = box.getSize(new T.Vector3());
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
-      model.position.set(-(box.min.x + size.x / 2) * s, -box.min.y * s, -(box.min.z + size.z / 2) * s);
-
-      model.rotation.x = -Math.PI / 2;
-      model.rotation.y = Math.PI;
-      model.position.z -= this.cfg.height / 2;
+      
+      model.rotation.set(-Math.PI / 2, 0, Math.PI);
+      model.position.set(0, 0, -this.cfg.height / 2);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
@@ -412,7 +414,7 @@
 
       if (this.turn.hold) this.turn.target += this.turn.hold * rad(90) * sec;
       this.turn.current += (this.turn.target - this.turn.current) * Math.min(1, sec * 12);
-      this.turntable.rotation.z = -this.turn.current;
+      this.turntable.rotation.z = this.turn.current;
       
       if (!this.anchor.visible) this.onUp();
 
