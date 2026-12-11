@@ -253,24 +253,27 @@
 
       this.stage.add(makeShadow());
 
+      // ИЗМЕНЕНО: кнопки поворота сдвинуты на Y=0.25 (вместо 0.28) — на уровень модели
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, 0.28, 0.003);
-      this.arrowCW.position.set(0.3, 0.28, 0.003);
+      this.arrowCCW.position.set(-0.3, 0.25, 0.003);
+      this.arrowCW.position.set(0.3, 0.25, 0.003);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
+      // ИЗМЕНЕНО: bubble сдвинут на Y=0.25
       this.bubble = makeBubble(this.cfg.phrases[0]);
-      this.bubble.position.set(0, 0.1, -(this.cfg.height + 0.06));
+      this.bubble.position.set(0, 0.25, -(this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
       this.stage.add(this.bubble);
 
+      // ИЗМЕНЕНО: hitbox сдвинут на Y=0.25 и Z=-0.3
       this.hitbox = new T.Mesh(
         new T.CylinderGeometry(0.2, 0.2, this.cfg.height, 16),
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, 0.1, -this.cfg.height * 0.3);
+      this.hitbox.position.set(0, 0.25, -this.cfg.height * 0.35);
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
@@ -300,10 +303,10 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИСПРАВЛЕНО: поворот на 180° по Y, чтобы модель смотрела лицом к камере
       model.rotation.set(Math.PI / 2, Math.PI, Math.PI);
       
-      model.position.set(0, 0.1, -this.cfg.height * 0.3);
+      // ИЗМЕНЕНО: модель сдвинута на Y=0.25 (как кнопки) и Z=-0.3 (чуть ниже, чем -0.24)
+      model.position.set(0, 0.25, -this.cfg.height * 0.35);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
