@@ -4,15 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи</title>
-  <!-- Используем ваш локальный файл -->
   <script src="./aframe-v1.8.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
     
-    /* КРИТИЧНО ДЛЯ A-FRAME 1.8.0 + MINDAR */
-    /* Делаем видео видимым под canvas */
     video {
       position: fixed !important;
       top: 0 !important;
@@ -24,7 +21,6 @@
       display: block !important;
     }
     
-    /* Canvas должен быть прозрачным, чтобы видеть видео снизу */
     canvas {
       position: fixed !important;
       top: 0 !important;
@@ -50,7 +46,6 @@
   <div id="hint">Наведите камеру на любую из картинок</div>
   <div id="toast"></div>
 
-  <!-- ПРИНУДИТЕЛЬНЫЙ ЗАПРОС КАМЕРЫ -->
   <script>
   (async function() {
     try {
@@ -60,7 +55,6 @@
         audio: false
       });
       
-      // Передаем поток в video элемент MindAR
       const checkInterval = setInterval(() => {
         const videos = document.querySelectorAll('video');
         videos.forEach(video => {
@@ -224,7 +218,7 @@
     const geo = new T.PlaneGeometry(0.17, 0.17);
     const mat = new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false, side: T.DoubleSide });
     const mesh = new T.Mesh(geo, mat);
-    mesh.rotation.x = Math.PI; // Лежит на "полу"
+    mesh.rotation.x = Math.PI;
     return mesh;
   }
 
@@ -238,7 +232,7 @@
     g.fillStyle = grd; g.fillRect(0, 0, S, S);
     const geo = new T.PlaneGeometry(0.4, 0.4);
     const mesh = new T.Mesh(geo, new T.MeshBasicMaterial({ map: canvasTexture(c), transparent: true, depthWrite: false }));
-    mesh.rotation.x = Math.PI; // Лежит на "полу"
+    mesh.rotation.x = Math.PI;
     return mesh;
   }
 
@@ -306,12 +300,11 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИСПРАВЛЕНИЕ ОРИЕНТАЦИИ:
-      // 1. rotation.x = -Math.PI/2 : Ставит модель вертикально (если она была лежащей)
-      // 2. rotation.y = Math.PI   : Разворачивает лицом к камере (спиной к метке)
-      model.rotation.set(-Math.PI / 2, Math.PI, 0);
+      // ИЗМЕНЕНО: поворот на 180° по горизонтали (ось Y)
+      // -Math.PI/2 по X — ставит модель вертикально
+      // 0 по Y — разворачивает лицом к камере (вместо Math.PI)
+      model.rotation.set(-Math.PI / 2, 0, 0);
       
-      // Позиция: немного ниже, ближе к кнопкам
       model.position.set(0, 0.1, -this.cfg.height * 0.3);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
