@@ -253,15 +253,15 @@
 
       this.stage.add(makeShadow());
 
-      // ИЗМЕНЕНО: Y с 0.25 на 0.15 — всё опущено ниже
+      // ИЗМЕНЕНО: Y с 0.15 на 0.35 — всё опущено ниже
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, 0.15, 0.003);
-      this.arrowCW.position.set(0.3, 0.15, 0.003);
+      this.arrowCCW.position.set(-0.3, 0.35, 0.003);
+      this.arrowCW.position.set(0.3, 0.35, 0.003);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = makeBubble(this.cfg.phrases[0]);
-      this.bubble.position.set(0, 0.15, -(this.cfg.height + 0.06));
+      this.bubble.position.set(0, 0.35, -(this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
       this.stage.add(this.bubble);
@@ -271,7 +271,7 @@
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, 0.15, -this.cfg.height * 0.35);
+      this.hitbox.position.set(0, 0.35, -this.cfg.height * 0.35);
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
@@ -303,8 +303,8 @@
       
       model.rotation.set(Math.PI / 2, Math.PI, Math.PI);
       
-      // ИЗМЕНЕНО: Y с 0.25 на 0.15
-      model.position.set(0, 0.15, -this.cfg.height * 0.35);
+      // ИЗМЕНЕНО: Y с 0.15 на 0.35
+      model.position.set(0, 0.35, -this.cfg.height * 0.35);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
