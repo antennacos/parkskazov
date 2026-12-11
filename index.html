@@ -85,7 +85,8 @@
       height: 0.8,
       tapAnim: 3,
       idleAnim: null,
-      voice: { rate: 1.0, pitch: 1.0 },
+      // МУЖСКОЙ ГОЛОС: низкий тон, нормальная скорость
+      voice: { rate: 1.0, pitch: 0.8 },
       phrases: [
         'Привет! Рад тебя видеть!',
         'Как дела? Надеюсь, у тебя всё отлично.',
@@ -99,7 +100,8 @@
       height: 0.7,
       tapAnim: 1,
       idleAnim: null,
-      voice: { rate: 0.9, pitch: 1.4 },
+      // ЖЕНСКИЙ ГОЛОС: высокий тон, чуть быстрее
+      voice: { rate: 1.1, pitch: 1.5 },
       phrases: [
         'Фу-фу-фу! Русским духом пахнет!',
         'Чего пришёл, добрый молодец?',
@@ -113,7 +115,8 @@
       height: 0.75,
       tapAnim: 2,
       idleAnim: null,
-      voice: { rate: 0.85, pitch: 0.8 },
+      // МУЖСКОЙ ГОЛОС: очень низкий тон, медленная речь
+      voice: { rate: 0.9, pitch: 0.7 },
       phrases: [
         'Я хозяин этого леса. Не шуми!',
         'Тропинки здесь путаются... сам найдёшь выход?',
@@ -300,7 +303,6 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИЗМЕНЕНО: поворот по оси Z вместо Y
       model.rotation.set(-Math.PI / 2, 0, Math.PI);
       
       model.position.set(0, 0.1, -this.cfg.height * 0.3);
