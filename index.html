@@ -300,8 +300,8 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИЗМЕНЕНО: поворот на 90° по X (вместо -90°), чтобы модель не была вверх ногами
-      model.rotation.set(Math.PI / 2, 0, Math.PI);
+      // ИСПРАВЛЕНО: поворот на 180° по Y, чтобы модель смотрела лицом к камере
+      model.rotation.set(Math.PI / 2, Math.PI, Math.PI);
       
       model.position.set(0, 0.1, -this.cfg.height * 0.3);
 
