@@ -300,10 +300,10 @@
       const s = this.cfg.height / (size.y || 1);
       model.scale.setScalar(s);
       
-      // ИЗМЕНЕНО: поворот на 180° по горизонтали (ось Y)
+      // ПОВОРОТ МОДЕЛИ:
       // -Math.PI/2 по X — ставит модель вертикально
-      // 0 по Y — разворачивает лицом к камере (вместо Math.PI)
-      model.rotation.set(-Math.PI / 2, 0, 0);
+      // Math.PI по Y — разворачивает на 180° лицом к камере
+      model.rotation.set(-Math.PI / 2, Math.PI, 0);
       
       model.position.set(0, 0.1, -this.cfg.height * 0.3);
 
