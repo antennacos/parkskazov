@@ -120,8 +120,22 @@
         'Звери спят, а ты ходишь и топчешь мох.'
       ]
     },
-    vesna: {
+    poloz: {
       targetIndex: 3,
+      name: 'Великий Полоз',
+      model: './dyadya_oleg_hz.glb',
+      height: 0.75,
+      tapAnim: 2,
+      idleAnim: null,
+      voice: { rate: 0.7, pitch: 0.6 },
+      phrases: [
+        'Я хозяин этих земель. Не шуми!',
+        'Тропинки здесь путаются... сам найдёшь выход?',
+        'Звери спят, а ты ходишь и топчешь мох.'
+      ]
+    },
+    vesna: {
+      targetIndex: 4,
       name: 'Весна Красна',
       model: './dyadya_oleg_hz.glb',
       height: 0.7,
@@ -135,7 +149,7 @@
       ]
     },
     khozyayka: {
-      targetIndex: 4,
+      targetIndex: 5,
       name: 'Хозяйка Медной Горы',
       model: './dyadya_oleg_hz.glb',
       height: 0.75,
@@ -149,7 +163,7 @@
       ]
     },
     ezh_belka: {
-      targetIndex: 5,
+      targetIndex: 6,
       name: 'Ёж и Белка',
       model: './dyadya_oleg_hz.glb',
       height: 0.5,
@@ -160,20 +174,6 @@
         'Мы лучшие друзья в лесу!',
         'Ёжик колючий, белочка пушистая!',
         'Давай играть вместе!'
-      ]
-    },
-    poloz: {
-      targetIndex: 6,
-      name: 'Великий Полоз',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.75,
-      tapAnim: 2,
-      idleAnim: null,
-      voice: { rate: 0.7, pitch: 0.6 },
-      phrases: [
-        'Я хозяин этих земель. Не шуми!',
-        'Тропинки здесь путаются... сам найдёшь выход?',
-        'Звери спят, а ты ходишь и топчешь мох.'
       ]
     },
     nina: {
@@ -575,8 +575,17 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 3 — Весна Красна -->
+    <!-- targetIndex: 3 — Великий Полоз -->
     <a-entity id="target3" mindar-image-target="targetIndex: 3">
+      <a-entity id="stage-poloz" rotation="90 0 0" ar-hero="config: poloz">
+        <a-entity id="turntable">
+          <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- targetIndex: 4 — Весна Красна -->
+    <a-entity id="target4" mindar-image-target="targetIndex: 4">
       <a-entity id="stage-vesna" rotation="90 0 0" ar-hero="config: vesna">
         <a-entity id="turntable">
           <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
@@ -584,8 +593,8 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 4 — Хозяйка Медной Горы -->
-    <a-entity id="target4" mindar-image-target="targetIndex: 4">
+    <!-- targetIndex: 5 — Хозяйка Медной Горы -->
+    <a-entity id="target5" mindar-image-target="targetIndex: 5">
       <a-entity id="stage-khozyayka" rotation="90 0 0" ar-hero="config: khozyayka">
         <a-entity id="turntable">
           <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
@@ -593,18 +602,9 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 5 — Ёж и Белка -->
-    <a-entity id="target5" mindar-image-target="targetIndex: 5">
-      <a-entity id="stage-ezh-belka" rotation="90 0 0" ar-hero="config: ezh_belka">
-        <a-entity id="turntable">
-          <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
-        </a-entity>
-      </a-entity>
-    </a-entity>
-
-    <!-- targetIndex: 6 — Великий Полоз -->
+    <!-- targetIndex: 6 — Ёж и Белка -->
     <a-entity id="target6" mindar-image-target="targetIndex: 6">
-      <a-entity id="stage-poloz" rotation="90 0 0" ar-hero="config: poloz">
+      <a-entity id="stage-ezh-belka" rotation="90 0 0" ar-hero="config: ezh_belka">
         <a-entity id="turntable">
           <a-entity id="hero" gltf-model="#sharedModel"></a-entity>
         </a-entity>
