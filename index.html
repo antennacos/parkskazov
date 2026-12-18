@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи Урала</title>
-  <script src="./aframe-v1.8.0.min.js?v=3"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=3"></script>
+  <script src="./aframe-v1.8.0.min.js?v=4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=4"></script>
   
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
@@ -49,7 +49,6 @@
   <script>
   (async function() {
     try {
-      console.log('Запрашиваю доступ к камере...');
       const stream = await navigator.mediaDevices.getUserMedia({ 
         video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: false
@@ -79,149 +78,79 @@
   <script>
   const CHARACTERS = {
     ural: {
-      targetIndex: 0,
-      name: 'Урал Мороз',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.8,
-      tapAnim: 3,
-      idleAnim: null,
+      targetIndex: 0, name: 'Урал Мороз', model: './dyadya_oleg_hz.glb',
+      height: 0.8, tapAnim: 3, idleAnim: null,
       voice: { rate: 1.0, pitch: 0.8 },
-      phrases: [
-        'Приветствую тебя, путник!',
-        'Я хранитель уральских гор и лесов.',
-        'Мороз крепчает, но сердце моё тепло.'
-      ]
+      phrases: ['Приветствую тебя, путник!', 'Я хранитель уральских гор и лесов.', 'Мороз крепчает, но сердце моё тепло.']
     },
     yaga: {
-      targetIndex: 1,
-      name: 'Баба Яга',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.7,
-      tapAnim: 1,
-      idleAnim: null,
+      targetIndex: 1, name: 'Баба Яга', model: './dyadya_oleg_hz.glb',
+      height: 0.7, tapAnim: 1, idleAnim: null,
       voice: { rate: 1.1, pitch: 1.5 },
-      phrases: [
-        'Фу-фу-фу! Русским духом пахнет!',
-        'Чего пришёл, добрый молодец?',
-        'У меня ступа сломалась, починить не поможешь?'
-      ]
+      phrases: ['Фу-фу-фу! Русским духом пахнет!', 'Чего пришёл, добрый молодец?', 'У меня ступа сломалась, починить не поможешь?']
     },
     leshiy: {
-      targetIndex: 2,
-      name: 'Леший',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.75,
-      tapAnim: 2,
-      idleAnim: null,
+      targetIndex: 2, name: 'Леший', model: './dyadya_oleg_hz.glb',
+      height: 0.75, tapAnim: 2, idleAnim: null,
       voice: { rate: 0.9, pitch: 0.7 },
-      phrases: [
-        'Я хозяин этого леса. Не шуми!',
-        'Тропинки здесь путаются... сам найдёшь выход?',
-        'Звери спят, а ты ходишь и топчешь мох.'
-      ]
+      phrases: ['Я хозяин этого леса. Не шуми!', 'Тропинки здесь путаются... сам найдёшь выход?', 'Звери спят, а ты ходишь и топчешь мох.']
     },
     poloz: {
-      targetIndex: 3,
-      name: 'Великий Полоз',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.75,
-      tapAnim: 2,
-      idleAnim: null,
+      targetIndex: 3, name: 'Великий Полоз', model: './dyadya_oleg_hz.glb',
+      height: 0.75, tapAnim: 2, idleAnim: null,
       voice: { rate: 0.7, pitch: 0.6 },
-      phrases: [
-        'Я хозяин этих земель. Не шуми!',
-        'Тропинки здесь путаются... сам найдёшь выход?',
-        'Звери спят, а ты ходишь и топчешь мох.'
-      ]
+      phrases: ['Я хозяин этих земель. Не шуми!', 'Тропинки здесь путаются... сам найдёшь выход?', 'Звери спят, а ты ходишь и топчешь мох.']
     },
     vesna: {
-      targetIndex: 4,
-      name: 'Весна Красна',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.7,
-      tapAnim: 1,
-      idleAnim: null,
+      targetIndex: 4, name: 'Весна Красна', model: './dyadya_oleg_hz.glb',
+      height: 0.7, tapAnim: 1, idleAnim: null,
       voice: { rate: 1.1, pitch: 1.6 },
-      phrases: [
-        'Весна пришла! Цветы распускаются!',
-        'Как прекрасно пробуждение природы!',
-        'Я несу тепло и радость.'
-      ]
+      phrases: ['Весна пришла! Цветы распускаются!', 'Как прекрасно пробуждение природы!', 'Я несу тепло и радость.']
     },
     khozyayka: {
-      targetIndex: 5,
-      name: 'Хозяйка Медной Горы',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.75,
-      tapAnim: 2,
-      idleAnim: null,
+      targetIndex: 5, name: 'Хозяйка Медной Горы', model: './dyadya_oleg_hz.glb',
+      height: 0.75, tapAnim: 2, idleAnim: null,
       voice: { rate: 0.9, pitch: 1.3 },
-      phrases: [
-        'Добро пожаловать в мои владения.',
-        'Малахит и медь — мои сокровища.',
-        'Тайны горы откроются лишь достойным.'
-      ]
+      phrases: ['Добро пожаловать в мои владения.', 'Малахит и медь — мои сокровища.', 'Тайны горы откроются лишь достойным.']
     },
     ezh_belka: {
-      targetIndex: 6,
-      name: 'Ёж и Белка',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.5,
-      tapAnim: 1,
-      idleAnim: null,
+      targetIndex: 6, name: 'Ёж и Белка', model: './dyadya_oleg_hz.glb',
+      height: 0.5, tapAnim: 1, idleAnim: null,
       voice: { rate: 1.2, pitch: 1.7 },
-      phrases: [
-        'Мы лучшие друзья в лесу!',
-        'Ёжик колючий, белочка пушистая!',
-        'Давай играть вместе!'
-      ]
+      phrases: ['Мы лучшие друзья в лесу!', 'Ёжик колючий, белочка пушистая!', 'Давай играть вместе!']
     },
     nina: {
-      targetIndex: 7,
-      name: 'Баба Нина',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.7,
-      tapAnim: 1,
-      idleAnim: null,
+      targetIndex: 7, name: 'Баба Нина', model: './dyadya_oleg_hz.glb',
+      height: 0.7, tapAnim: 1, idleAnim: null,
       voice: { rate: 1.0, pitch: 1.4 },
-      phrases: [
-        'Здравствуй, родной!',
-        'Я расскажу тебе старую сказку.',
-        'Мудрость приходит с годами.'
-      ]
+      phrases: ['Здравствуй, родной!', 'Я расскажу тебе старую сказку.', 'Мудрость приходит с годами.']
     },
     danila: {
-      targetIndex: 8,
-      name: 'Данила Мастер',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.8,
-      tapAnim: 3,
-      idleAnim: null,
+      targetIndex: 8, name: 'Данила Мастер', model: './dyadya_oleg_hz.glb',
+      height: 0.8, tapAnim: 3, idleAnim: null,
       voice: { rate: 1.1, pitch: 0.9 },
-      phrases: [
-        'Я создаю красоту из камня!',
-        'Малахитовая шкатулка — моё лучшее творение.',
-        'Мастерство требует терпения.'
-      ]
+      phrases: ['Я создаю красоту из камня!', 'Малахитовая шкатулка — моё лучшее творение.', 'Мастерство требует терпения.']
     },
     mishka: {
-      targetIndex: 9,
-      name: 'Мишка',
-      model: './dyadya_oleg_hz.glb',
-      height: 0.85,
-      tapAnim: 2,
-      idleAnim: null,
+      targetIndex: 9, name: 'Мишка', model: './dyadya_oleg_hz.glb',
+      height: 0.85, tapAnim: 2, idleAnim: null,
       voice: { rate: 0.9, pitch: 0.7 },
-      phrases: [
-        'Ррр! Я добрый медведь!',
-        'Люблю мёд и лесные ягоды.',
-        'Давай дружить!'
-      ]
+      phrases: ['Ррр! Я добрый медведь!', 'Люблю мёд и лесные ягоды.', 'Давай дружить!']
     }
   };
 
   const T = AFRAME.THREE;
   const rad = d => d * Math.PI / 180;
+
+  /* ============================================================
+     ЕДИНАЯ ТОЧКА ПРИВЯЗКИ — меняя эти числа, сдвигаете
+     модель, кнопки, облачко и хитбокс ВСЕ ВМЕСТЕ
+     ============================================================ */
+  const POS = {
+    x: -0.25,   // влево (минус = левее, плюс = правее)
+    y: 0.05,    // высота над меткой (меньше = ниже к метке)
+    z: 0.25     // смещение вниз по картинке (больше = ниже)
+  };
 
   function toast(msg) {
     const t = document.getElementById('toast');
@@ -349,13 +278,14 @@
       this.turn = { target: 0, current: 0, hold: 0 };
       this.turntable.rotation.z = 0;
 
-      this.stage.add(makeShadow());
+      const sh = makeShadow();
+      sh.position.set(POS.x, POS.y, POS.z);
+      this.stage.add(sh);
 
-      // ИСПРАВЛЕНО: Y = -0.1 (отрицательное значение — опускает к камере/низу экрана)
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, -0.1, 0.003);
-      this.arrowCW.position.set(0.3, -0.1, 0.003);
+      this.arrowCCW.position.set(POS.x - 0.3, POS.y, POS.z);
+      this.arrowCW.position.set(POS.x + 0.3, POS.y, POS.z);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = null;
@@ -366,7 +296,7 @@
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, -0.1, -this.cfg.height * 0.35);
+      this.hitbox.position.set(POS.x, POS.y, POS.z);
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
@@ -394,8 +324,7 @@
         }
       }
       this.bubble = makeBubble(text);
-      // ИСПРАВЛЕНО: Y = -0.1
-      this.bubble.position.set(0, -0.1, -(this.cfg.height + 0.06));
+      this.bubble.position.set(POS.x, POS.y + this.cfg.height + 0.06, POS.z);
       this.bubble.visible = false;
       this.stage.add(this.bubble);
     },
@@ -413,9 +342,7 @@
       model.scale.setScalar(s);
       
       model.rotation.set(Math.PI / 2, Math.PI, Math.PI);
-      
-      // ИСПРАВЛЕНО: Y = -0.1 (опускает модель к низу экрана/к камере)
-      model.position.set(0, -0.1, -this.cfg.height * 0.35);
+      model.position.set(POS.x, POS.y, POS.z);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
@@ -658,7 +585,7 @@
       if (!t) return;
       t.addEventListener('targetFound', () => {
         activeCount++;
-        hint.textContent = 'Нажми на персонажа или используй стрелки';
+        hint.textContent = 'v4 — нажми на персонажа или используй стрелки';
       });
       t.addEventListener('targetLost', () => {
         activeCount--;
