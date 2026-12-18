@@ -357,11 +357,9 @@
       this.arrowCW.position.set(0.3, 0.35, 0.003);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
-      this.bubble = makeBubble(this.cfg.phrases[0]);
-      this.bubble.position.set(0, 0.35, -(this.cfg.height + 0.06));
-      this.bubble.visible = false;
+      // ИЗМЕНЕНО: облачко НЕ создаём здесь, оно будет создаваться при каждом нажатии
+      this.bubble = null;
       this.bubbleState = { shownAt: 0, hideAt: 0 };
-      this.stage.add(this.bubble);
 
       this.hitbox = new T.Mesh(
         new T.CylinderGeometry(0.2, 0.2, this.cfg.height, 16),
@@ -384,6 +382,24 @@
       sceneEl.canvas.addEventListener('pointerdown', this.onDown);
       sceneEl.canvas.addEventListener('pointerup', this.onUp);
       sceneEl.canvas.addEventListener('pointercancel', this.onUp);
+    },
+
+    // ИЗМЕНЕНО: создаём облачко с нужным текстом
+    createBubble(text) {
+      // Удаляем старое облачко, если есть
+      if (this.bubble) {
+        this.stage.remove(this.bubble);
+        if (this.bubble.geometry) this.bubble.geometry.dispose();
+        if (this.bubble.material) {
+          if (this.bubble.material.map) this.bubble.material.map.dispose();
+          this.bubble.material.dispose();
+        }
+      }
+      // Создаём новое
+      this.bubble = makeBubble(text);
+      this.bubble.position.set(0, 0.35, -(this.cfg.height + 0.06));
+      this.bubble.visible = false;
+      this.stage.add(this.bubble);
     },
 
     onModel() {
@@ -454,9 +470,15 @@
         }
       }
       
+      // ИЗМЕНЕНО: выбираем случайную фразу и создаём новое облачко
       const phrase = this.cfg.phrases[Math.floor(Math.random() * this.cfg.phrases.length)];
+      
+      // Создаём облачко с новым текстом
+      this.createBubble(phrase);
+      
+      // ИЗМЕНЕНО: всегда обновляем shownAt, чтобы анимация появления сработала
       const now = performance.now();
-      if (!this.bubble.visible) this.bubbleState.shownAt = now;
+      this.bubbleState.shownAt = now;
       this.bubbleState.hideAt = now + 4000;
       this.bubble.visible = true;
       
@@ -510,8 +532,10 @@
       
       if (!this.anchor.visible) this.onUp();
 
-      const b = this.bubble, st = this.bubbleState;
-      if (b.visible) {
+      // ИЗМЕНЕНО: проверка на существование bubble
+      const b = this.bubble;
+      const st = this.bubbleState;
+      if (b && b.visible) {
         const now = performance.now();
         let k = Math.min(1, (now - st.shownAt) / 250);
         k = 1 - Math.pow(1 - k, 3);
@@ -548,7 +572,6 @@
     <a-entity light="type: ambient; intensity: 0.9"></a-entity>
     <a-entity light="type: directional; intensity: 1.2" position="0.5 1 1.5"></a-entity>
 
-    <!-- targetIndex: 0 — Урал Мороз -->
     <a-entity id="target0" mindar-image-target="targetIndex: 0">
       <a-entity id="stage-ural" rotation="90 0 0" ar-hero="config: ural">
         <a-entity id="turntable">
@@ -557,7 +580,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 — Баба Яга -->
     <a-entity id="target1" mindar-image-target="targetIndex: 1">
       <a-entity id="stage-yaga" rotation="90 0 0" ar-hero="config: yaga">
         <a-entity id="turntable">
@@ -566,7 +588,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 2 — Леший -->
     <a-entity id="target2" mindar-image-target="targetIndex: 2">
       <a-entity id="stage-leshiy" rotation="90 0 0" ar-hero="config: leshiy">
         <a-entity id="turntable">
@@ -575,7 +596,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 3 — Великий Полоз -->
     <a-entity id="target3" mindar-image-target="targetIndex: 3">
       <a-entity id="stage-poloz" rotation="90 0 0" ar-hero="config: poloz">
         <a-entity id="turntable">
@@ -584,7 +604,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 4 — Весна Красна -->
     <a-entity id="target4" mindar-image-target="targetIndex: 4">
       <a-entity id="stage-vesna" rotation="90 0 0" ar-hero="config: vesna">
         <a-entity id="turntable">
@@ -593,7 +612,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 5 — Хозяйка Медной Горы -->
     <a-entity id="target5" mindar-image-target="targetIndex: 5">
       <a-entity id="stage-khozyayka" rotation="90 0 0" ar-hero="config: khozyayka">
         <a-entity id="turntable">
@@ -602,7 +620,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 6 — Ёж и Белка -->
     <a-entity id="target6" mindar-image-target="targetIndex: 6">
       <a-entity id="stage-ezh-belka" rotation="90 0 0" ar-hero="config: ezh_belka">
         <a-entity id="turntable">
@@ -611,7 +628,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 7 — Баба Нина -->
     <a-entity id="target7" mindar-image-target="targetIndex: 7">
       <a-entity id="stage-nina" rotation="90 0 0" ar-hero="config: nina">
         <a-entity id="turntable">
@@ -620,7 +636,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 8 — Данила Мастер -->
     <a-entity id="target8" mindar-image-target="targetIndex: 8">
       <a-entity id="stage-danila" rotation="90 0 0" ar-hero="config: danila">
         <a-entity id="turntable">
@@ -629,7 +644,6 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 9 — Мишка -->
     <a-entity id="target9" mindar-image-target="targetIndex: 9">
       <a-entity id="stage-mishka" rotation="90 0 0" ar-hero="config: mishka">
         <a-entity id="turntable">
