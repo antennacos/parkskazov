@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи Урала</title>
-  <script src="./aframe-v1.8.0.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <script src="./aframe-v1.8.0.min.js?v=3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=3"></script>
   
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
@@ -351,11 +351,11 @@
 
       this.stage.add(makeShadow());
 
-      // ИЗМЕНЕНО: Y с 0.65 на 0.85 — ещё ниже
+      // ИСПРАВЛЕНО: Y = -0.1 (отрицательное значение — опускает к камере/низу экрана)
       this.arrowCCW = makeTurnIcon(false);
       this.arrowCW = makeTurnIcon(true);
-      this.arrowCCW.position.set(-0.3, 0.85, 0.003);
-      this.arrowCW.position.set(0.3, 0.85, 0.003);
+      this.arrowCCW.position.set(-0.3, -0.1, 0.003);
+      this.arrowCW.position.set(0.3, -0.1, 0.003);
       this.stage.add(this.arrowCCW, this.arrowCW);
 
       this.bubble = null;
@@ -366,7 +366,7 @@
         new T.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
       );
       this.hitbox.rotation.x = Math.PI / 2;
-      this.hitbox.position.set(0, 0.85, -this.cfg.height * 0.35);
+      this.hitbox.position.set(0, -0.1, -this.cfg.height * 0.35);
       this.stage.add(this.hitbox);
 
       this.heroEl.addEventListener('model-loaded', () => this.onModel());
@@ -394,8 +394,8 @@
         }
       }
       this.bubble = makeBubble(text);
-      // ИЗМЕНЕНО: Y с 0.65 на 0.85
-      this.bubble.position.set(0, 0.85, -(this.cfg.height + 0.06));
+      // ИСПРАВЛЕНО: Y = -0.1
+      this.bubble.position.set(0, -0.1, -(this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.stage.add(this.bubble);
     },
@@ -414,8 +414,8 @@
       
       model.rotation.set(Math.PI / 2, Math.PI, Math.PI);
       
-      // ИЗМЕНЕНО: Y с 0.65 на 0.85
-      model.position.set(0, 0.85, -this.cfg.height * 0.35);
+      // ИСПРАВЛЕНО: Y = -0.1 (опускает модель к низу экрана/к камере)
+      model.position.set(0, -0.1, -this.cfg.height * 0.35);
 
       const r = Math.max(0.12, Math.max(size.x, size.z) * s * 0.5);
       this.hitbox.scale.set(r / 0.2, 1, r / 0.2);
