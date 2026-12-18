@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи Урала</title>
-  <script src="./aframe-v1.8.0.min.js?v=9"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=9"></script>
+  <script src="./aframe-v1.8.0.min.js?v=10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=10"></script>
   
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
@@ -143,13 +143,15 @@
   const rad = d => d * Math.PI / 180;
 
   /* ============================================================
-     ЕДИНАЯ ТОЧКА ПРИВЯЗКИ — меняя эти числа, сдвигаете
-     модель, кнопки, облачко, тень и хитбокс ВСЕ ВМЕСТЕ
+     ЕДИНАЯ ТОЧКА ПРИВЯЗКИ
+     x: -0.1 — модель по центру картинки (между кнопками)
+     y: 0.05 — высота над меткой
+     z: 0.25 — смещение вниз по картинке
      ============================================================ */
   const POS = {
-    x: -0.55,   // ← ИЗМЕНЕНО: с -0.5 на -0.55 (чуть левее, чтобы модель была ровно между кнопками)
-    y: 0.05,    // высота над меткой (меньше = ниже к метке)
-    z: 0.25     // смещение вниз по картинке (больше = ниже)
+    x: -0.1,    // ← ВОЗВРАТ: с -0.55 на -0.1 (модель по центру картинки)
+    y: 0.05,
+    z: 0.25
   };
 
   function toast(msg) {
@@ -585,7 +587,7 @@
       if (!t) return;
       t.addEventListener('targetFound', () => {
         activeCount++;
-        hint.textContent = 'v9 — нажми на персонажа или используй стрелки';
+        hint.textContent = 'v10 — нажми на персонажа или используй стрелки';
       });
       t.addEventListener('targetLost', () => {
         activeCount--;
