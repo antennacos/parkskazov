@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <title>AR Персонажи Урала</title>
-  <script src="./aframe-v1.8.0.min.js?v=11"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=11"></script>
+  <script src="./aframe-v1.8.0.min.js?v=12"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js?v=12"></script>
   
   <style>
     html, body { margin: 0; overflow: hidden; touch-action: none; font-family: system-ui, sans-serif; background: #000; }
@@ -142,15 +142,10 @@
   const T = AFRAME.THREE;
   const rad = d => d * Math.PI / 180;
 
-  /* ============================================================
-     ЕДИНАЯ ТОЧКА ПРИВЯЗКИ
-     x — влево/вправо, y — глубина (вперёд к камере),
-     z — вертикаль экрана (минус = вверх над головой)
-     ============================================================ */
   const POS = {
-    x: -0.1,    // модель по центру картинки
-    y: 0.05,    // немного вперёд от метки
-    z: 0.25     // смещение вниз по картинке (уровень ног)
+    x: -0.1,
+    y: 0.05,
+    z: 0.25
   };
 
   function toast(msg) {
@@ -279,6 +274,9 @@
       this.turn = { target: 0, current: 0, hold: 0 };
       this.turntable.rotation.z = 0;
 
+      // НОВОЕ: счётчик фраз для каждого персонажа (свой для каждого экземпляра)
+      this.phraseIndex = 0;
+
       const sh = makeShadow();
       sh.position.set(POS.x, POS.y, POS.z);
       this.stage.add(sh);
@@ -325,8 +323,6 @@
         }
       }
       this.bubble = makeBubble(text);
-      // ИСПРАВЛЕНО: облачко поднимаем по оси Z (минус = вверх над головой),
-      // а не по Y (это глубина). Хвостик облачка смотрит вниз на голову.
       this.bubble.position.set(POS.x, POS.y, POS.z - (this.cfg.height + 0.06));
       this.bubble.visible = false;
       this.stage.add(this.bubble);
@@ -399,7 +395,10 @@
         }
       }
       
-      const phrase = this.cfg.phrases[Math.floor(Math.random() * this.cfg.phrases.length)];
+      // ИЗМЕНЕНО: берём фразу по порядку, а не случайно
+      const phrase = this.cfg.phrases[this.phraseIndex];
+      this.phraseIndex = (this.phraseIndex + 1) % this.cfg.phrases.length; // циклически: 0→1→2→0→1→2...
+      
       this.createBubble(phrase);
       
       const now = performance.now();
@@ -588,7 +587,7 @@
       if (!t) return;
       t.addEventListener('targetFound', () => {
         activeCount++;
-        hint.textContent = 'v11 — нажми на персонажа или используй стрелки';
+        hint.textContent = 'v12 — нажми на персонажа или используй стрелки';
       });
       t.addEventListener('targetLost', () => {
         activeCount--;
